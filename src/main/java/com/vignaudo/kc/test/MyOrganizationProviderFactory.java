@@ -1,12 +1,18 @@
 package com.vignaudo.kc.test;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
 import org.jboss.logging.Logger;
 import org.keycloak.Config.Scope;
+import org.keycloak.component.ComponentModel;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.KeycloakSessionFactory;
 import org.keycloak.organization.OrganizationProvider;
 import org.keycloak.organization.OrganizationProviderFactory;
 import org.keycloak.organization.jpa.JpaOrganizationProviderFactory;
+import org.keycloak.storage.UserStorageProvider;
 
 public class MyOrganizationProviderFactory implements OrganizationProviderFactory {
     public static final String ID = "my-jpa";
@@ -14,7 +20,13 @@ public class MyOrganizationProviderFactory implements OrganizationProviderFactor
 
     @Override
     public OrganizationProvider create(final KeycloakSession session) {
-        LOG.infof("Creating MyOrganizationProvider for realm %s", session.getContext().getRealm().getName());
+        Stream<ComponentModel> p0 = session.getContext().getRealm().getStorageProviders(UserStorageProvider.class);
+        String provider = Optional.of(p0.toList())
+                .filter(x -> !x.isEmpty())
+                .map(List::getFirst)
+                .map(ComponentModel::getName)
+                .orElse("[no provider found]");
+        LOG.infof("Creating MyOrganizationProvider for realm %s, provider=%s", session.getContext().getRealm().getName(), provider);
         return new JpaOrganizationProviderFactory().create(session);
     }
 
