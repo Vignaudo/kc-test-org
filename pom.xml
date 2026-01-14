@@ -25,4 +25,7 @@
 			<scope>provided</scope>
 		</dependency>
 	</dependencies>
+	<build>
+		<finalName>my-org-adapter</finalName>
+	</build>
 </project>
